@@ -3,6 +3,20 @@
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* 手機版／電腦版：網址 ?v=m|pc → 這個分頁的選擇 → 記住的選擇；都沒有就先用建議的版本並跳出選擇畫面 */
+(function () {
+  var d = document.documentElement, q = (location.search.match(/[?&]v=(m|pc)\b/) || [])[1], s = null, l = null;
+  try { s = sessionStorage.getItem('deshaoLayout'); } catch (e) {}
+  try { l = localStorage.getItem('deshaoLayout'); } catch (e) {}
+  if (q) { try { sessionStorage.setItem('deshaoLayout', q); var u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(history.state, '', u.href); } catch (e) {} }
+  var c = q || s || l, rec = 'pc';
+  try { if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820) rec = 'm'; } catch (e) {}
+  window.__layoutAsk = !c; window.__layoutRec = rec; c = c || rec; window.__layout = c;
+  if (c === 'm') d.classList.add('mob'); else document.getElementById('vp').setAttribute('content', 'width=1280');
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
 <style>
@@ -472,12 +486,82 @@ path.leaflet-interactive.nokids { fill: url(#nokids) !important; fill-opacity: 1
 .ac-box.now .ac-copy{border-color:var(--accent);color:var(--accent)}
 .h-copy{width:auto;margin:0 0 0 auto;border-radius:999px;padding:5px 14px}
 @media (prefers-reduced-motion: reduce){.leaflet-zoom-anim .leaflet-zoom-animated{transition:none}}
+
+/* ===== 版本切換按鈕、進站選擇畫面 ===== */
+.topbar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.topbar .theme { margin: 0 0 0 auto; }
+.lay { font: inherit; font-size: .72rem; font-weight: 700; border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 999px; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+.lay:hover { border-color: var(--accent); color: var(--accent); }
+.chooser { position: fixed; inset: 0; z-index: 6000; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.chooser[hidden] { display: none; }
+.ch-in { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.25); padding: 22px 18px 18px; width: min(440px, 100%); text-align: center; }
+.ch-in h2 { font-family: var(--font-display); font-weight: 900; font-size: 1.5rem; margin: 0; }
+.ch-in p { color: var(--muted); margin: 6px 0 16px; font-size: .92rem; }
+.ch-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ch-b button { font: inherit; position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 8px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--fg); cursor: pointer; }
+.ch-b button:hover, .ch-b button:focus-visible { border-color: var(--accent); outline: none; }
+.ch-b button.rec { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.ch-b button.rec::after { content: "建議"; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--panel); font-size: .7rem; font-weight: 700; border-radius: 999px; padding: 1px 10px; }
+.ch-b span { font-size: 2.2rem; line-height: 1; }
+.ch-b b { font-size: 1.1rem; }
+.ch-b small { font-size: .75rem; color: var(--muted); line-height: 1.4; }
+.ch-in label { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; font-size: .82rem; color: var(--muted); cursor: pointer; }
+.ch-in input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* ===== 手機版：地圖全螢幕，資料放在下方可上拉的面板 ===== */
+.sheet-h { display: none; }
+html.mob, html.mob body { overflow: hidden; overscroll-behavior: none; }
+html.mob .app { display: block; position: fixed; inset: 0; height: auto; --mh: calc(60px + env(safe-area-inset-bottom, 0px)); }
+html.mob .mapwrap { position: absolute; inset: 0; }
+html.mob aside { position: fixed; z-index: 1100; left: max(0px, calc(50% - 300px)); right: max(0px, calc(50% - 300px)); bottom: 0;
+  height: var(--mh); border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.2);
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  transition: height .28s cubic-bezier(.2,.8,.2,1); overscroll-behavior: contain; gap: 18px; }
+html.mob .app[data-sheet="min"] aside { overflow: hidden; }
+html.mob .app[data-sheet="half"] aside { height: 46%; }
+html.mob .app[data-sheet="full"] aside { height: calc(100% - 48px - env(safe-area-inset-top, 0px)); }
+html.mob .sheet-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; position: sticky; top: 0; z-index: 5; flex: none;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) -6px calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: 8px 18px 10px; min-height: 60px; box-sizing: border-box; font: inherit; color: var(--fg); background: var(--panel);
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 18px 18px 0 0; cursor: pointer; touch-action: none; text-align: left; }
+html.mob .sheet-h i { flex-basis: 100%; display: block; height: 5px; margin-bottom: 4px; background: linear-gradient(var(--muted), var(--muted)) center / 44px 5px no-repeat; opacity: .45; }
+/* 地圖只用面板上方露出來的範圍，縮放置中才不會被面板蓋住 */
+html.mob .app[data-sheet="min"] .mapwrap { bottom: calc(var(--mh) - 18px); }
+html.mob .app[data-sheet="half"] .mapwrap, html.mob .app[data-sheet="full"] .mapwrap { bottom: calc(46% - 18px); }
+html.mob .vchip b { font-size: .92rem; }
+html.mob .vchip small { font-size: .66rem; }
+html.mob .sh-t { font-family: var(--font-display); font-weight: 900; font-size: 1.08rem; }
+html.mob .sh-t b { color: var(--accent); font-variant-numeric: tabular-nums; }
+html.mob .sh-a { margin-left: auto; font-size: .82rem; font-weight: 700; color: var(--panel); background: var(--accent); border-radius: 999px; padding: 5px 12px; white-space: nowrap; }
+html.mob .hint, html.mob .leaflet-control-zoom { display: none; }
+html.mob h1 { font-size: 1.45rem; }
+html.mob .views button { padding: 11px 2px; font-size: .95rem; }
+html.mob .dqs button { font-size: .88rem; padding: 9px 10px; }
+html.mob .dqs .dl { font-size: .8rem; }
+html.mob .zone { padding: 10px 8px; }
+html.mob .zone-head { font-size: 1.12rem; }
+html.mob .st { min-height: 80px; }
+html.mob .theme button { font-size: .78rem; padding: 6px 9px; }
+html.mob .lay { font-size: .78rem; padding: 6px 11px; }
+html.mob #q { font-size: 16px; }
+html.mob .mode { top: calc(10px + env(safe-area-inset-top, 0px)); right: 10px; font-size: .85rem; }
+html.mob .mode button { padding: 7px 12px; }
+html.mob .vchip { top: calc(56px + env(safe-area-inset-top, 0px)); bottom: auto; left: 10px; right: auto; max-width: calc(100% - 20px); padding: 5px 10px; }
+html.mob .area-card { position: fixed; left: max(8px, calc(50% - 292px)); right: max(8px, calc(50% - 292px)); width: auto; z-index: 1200;
+  bottom: calc(var(--mh) + 8px); max-height: calc(50% - 8px); }
+html.mob aside { box-sizing: border-box; }
+/* 卡片打開時，地圖縮到卡片上方，選到的大區才看得到 */
+html.mob .app.carding .mapwrap { bottom: calc(50% + var(--mh)); }
+html.mob .ac-x { width: 36px; height: 36px; font-size: 24px; }
+html.mob .ac-opt { padding: 10px 8px; }
+html.mob .ac-copy { padding: 9px 6px; }
 </style>
 
 <div class="app">
   <aside>
+    <button class="sheet-h" id="sheetH" type="button" aria-label="展開或收起資料面板"><i></i><span class="sh-t">台中得少分布圖</span><span class="sh-a">▲ 上拉看名單與統計</span></button>
     <div>
-      <div class="theme" id="theme" role="group" aria-label="主題"><button data-t="light">☀️ 淺色</button><button data-t="dark">🌙 深色</button><button data-t="auto">跟系統</button></div>
+      <div class="topbar"><button class="lay" id="layBtn" type="button"></button><div class="theme" id="theme" role="group" aria-label="主題"><button data-t="light">☀️ 淺色</button><button data-t="dark">🌙 深色</button><button data-t="auto">跟系統</button></div></div>
       <h1>台中得少分布圖</h1>
       <div class="sub">台中專案內得榮少年・各照顧區與大區人數<br>資料：<span id="rosterName"></span></div>
       <div class="upd" id="upd"></div>
@@ -513,6 +597,16 @@ path.leaflet-interactive.nokids { fill: url(#nokids) !important; fill-opacity: 1
     </div>
   </div>
 </div>
+
+<div class="chooser" id="chooser" hidden role="dialog" aria-modal="true" aria-label="選擇版本"><div class="ch-in">
+  <h2>台中得少分布圖</h2>
+  <p>請選擇要用哪一種版本看</p>
+  <div class="ch-b">
+    <button type="button" data-l="m"><span>📱</span><b>手機版</b><small>地圖全螢幕<br>名單、統計從下方上拉</small></button>
+    <button type="button" data-l="pc"><span>💻</span><b>電腦版</b><small>左邊資料、右邊地圖<br>適合電腦、平板</small></button>
+  </div>
+  <label><input type="checkbox" id="chRemember" checked>記住我的選擇（之後可按「換手機版／換電腦版」切換）</label>
+</div></div>
 
 <section class="hist" id="kidsPg" hidden aria-label="得少名單與牧養者">
   <div class="h-in">
@@ -585,7 +679,8 @@ fitAll();
 map.setMaxBounds(allBounds.pad(0.6));
 map.getContainer().addEventListener('pointerdown', () => { userMoved = true; });
 map.getContainer().addEventListener('wheel', () => { userMoved = true; }, { passive: true });
-new ResizeObserver(() => { if (!userMoved) fitAll(); else map.invalidateSize(); }).observe(map.getContainer());
+// 選了區域（卡片打開）就不要因為地圖尺寸改變而跳回全圖
+new ResizeObserver(() => { if (!userMoved && areaCard.hidden) fitAll(); else map.invalidateSize(); }).observe(map.getContainer());
 
 // base: 行政區
 const base = L.geoJSON({ type: 'FeatureCollection', features: DATA.districts.map(d => ({ type: 'Feature', properties: { name: d.name }, geometry: d.geom })) },
@@ -758,6 +853,8 @@ function showCard(o) {
     ${kidsOf(o).length ? `<button class="ac-kids" data-kids>👥 得少名單與牧養者（${kidsOf(o).length} 位）›</button>` : ''}`;
   areaCard.hidden = false;
   document.querySelector('.app').classList.add('carding');
+  setSheet('min');
+  if (document.documentElement.classList.contains('mob')) map.invalidateSize(false);   // 地圖範圍剛變小，先更新尺寸再飛過去
   areaCard.querySelector('.ac-x').onclick = () => hideCard(true);
   const go = areaCard.querySelector('[data-hist]'); if (go) go.onclick = () => window.openHist?.(go.dataset.hist);
   const nw = areaCard.querySelector('[data-now]'); if (nw) nw.onclick = () => openNow(o);
@@ -1513,6 +1610,50 @@ document.getElementById('foot').innerHTML =
   (DATA.attMeta ? `<br>主日／小排／家聚會：取自「${DATA.attMeta.source}」最近 8 週（${DATA.attMeta.weeks.join(' 至 ')}），依姓名比對；家聚會為同週有出訪或受訪算 1 次。` : '') +
   `<br>申請填表累計：2023 年起「得榮少年教育專案報名表（台中）」及「得少線上報名」中已分派大區的筆數（同一位不重複計算），含未進入專案者（${DATA.appsAsOf} 讀取）。` +
   `<br>區界取自「台中市召會各大區區域與會所分布圖」。`;
+
+// ================= 手機版／電腦版 =================
+// 手機版的資料面板有三段高度：min（只剩標題列）、half（約一半）、full（幾乎全螢幕）
+function setSheet(s) {
+  if (!document.documentElement.classList.contains('mob')) return;
+  const app = document.querySelector('.app'), h = document.getElementById('sheetH');
+  app.dataset.sheet = s;
+  h.querySelector('.sh-t').innerHTML = `台中得少 <b>${document.getElementById('total').textContent}</b> 位`;
+  h.querySelector('.sh-a').textContent = s === 'full' ? '▼ 收起看地圖' : s === 'half' ? '▲ 展開全部' : '▲ 上拉看名單與統計';
+  h.setAttribute('aria-expanded', String(s !== 'min'));
+}
+(() => {
+  const LAY_KEY = 'deshaoLayout', mob = window.__layout === 'm';
+  const go = v => { const u = new URL(location.href); u.searchParams.set('v', v); location.replace(u.href); };
+  const save = (v, remember) => { try { sessionStorage.setItem(LAY_KEY, v); } catch (e) {} try { if (remember) localStorage.setItem(LAY_KEY, v); } catch (e) {} };
+  const lay = document.getElementById('layBtn');
+  lay.textContent = mob ? '💻 換電腦版' : '📱 換手機版';
+  lay.onclick = () => { const v = mob ? 'pc' : 'm'; save(v, true); go(v); };
+  const ch = document.getElementById('chooser');
+  if (window.__layoutAsk) {
+    ch.hidden = false;
+    ch.querySelector(`[data-l="${window.__layoutRec}"]`).classList.add('rec');
+    ch.querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
+      const v = b.dataset.l; save(v, document.getElementById('chRemember').checked);
+      if (v === window.__layout) ch.hidden = true; else go(v);
+    });
+  }
+  if (!mob) return;
+  const h = document.getElementById('sheetH'), ORDER = ['min', 'half', 'full'];
+  const cur = () => document.querySelector('.app').dataset.sheet || 'half';
+  setSheet('half');
+  // 點標題列：一段一段往上開，開到最大再收起；也可以往上、往下滑
+  let y0 = null, swiped = false;
+  h.addEventListener('pointerdown', e => { y0 = e.clientY; swiped = false; });
+  h.addEventListener('pointerup', e => {
+    if (y0 == null) return; const dy = e.clientY - y0; y0 = null;
+    if (Math.abs(dy) < 30) return;
+    swiped = true; const i = ORDER.indexOf(cur());
+    setSheet(ORDER[Math.max(0, Math.min(2, i + (dy < 0 ? 1 : -1)))]);
+  });
+  h.addEventListener('click', () => { if (swiped) { swiped = false; return; } const s = cur(); setSheet(s === 'min' ? 'half' : s === 'half' ? 'full' : 'min'); });
+  // 點地圖時把面板收下去，讓地圖完整露出來
+  map.on('click', () => { if (cur() !== 'min') setSheet('min'); });
+})();
 
 // ================= 歷年比例 =================
 (() => {
